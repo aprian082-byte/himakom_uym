@@ -1,0 +1,30 @@
+providers = ["php", "node"]
+
+[phases.setup]
+aptPkgs = [
+  "php8.2",
+  "php8.2-cli",
+  "php8.2-mbstring",
+  "php8.2-xml",
+  "php8.2-curl",
+  "php8.2-zip",
+  "php8.2-gd",
+  "php8.2-intl",
+  "php8.2-sqlite3"
+]
+
+[phases.install]
+cmds = [
+  "composer install --no-dev --prefer-dist --optimize-autoloader",
+  "npm ci",
+  "npm run build"
+]
+
+[variables]
+APP_ENV = "production"
+APP_DEBUG = "false"
+APP_URL = "${RAILWAY_PUBLIC_DOMAIN}"
+
+[start]
+cmd = "sh -c 'php artisan key:generate --force --no-interaction || true && php artisan storage:link || true && php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan migrate --force --no-interaction && php -d variables_order=EGPCS -S 0.0.0.0:$PORT -t public public/index.php'"
+
